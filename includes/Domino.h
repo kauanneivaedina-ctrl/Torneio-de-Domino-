@@ -1,0 +1,22 @@
+#ifndef DOMINO_H
+#define DOMINO_H
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define TOTAL_PEDRAS 28
+
+typedef struct {
+    int lado1;
+    int lado2;
+} Pedra;
+
+typedef struct {
+    int codigo;
+    char nome[40];
+    int partidas;
+    int vitorias;
+    int pontos;
+} Jogador;
+
+#endif
