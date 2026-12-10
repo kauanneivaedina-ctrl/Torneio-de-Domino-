@@ -1,12 +1,17 @@
+#ifndef RODAJOGADORES_H
+#define RODAJOGADORES_H
+
 #include "Domino.h"
 
 //No da lista circular RodaJogadores.
-typedef struct No{
+typedef struct NoRoda{
     Jogador dado;
-    No* prox;
-}No;
+    struct NoRoda* prox;
+}NoRoda;
 
-typedef No* Roda;
+typedef NoRoda* Roda;
 
 Roda* cria_roda();
 int insere_na_roda(Roda* r, int codigoJogador);
+
+#endif

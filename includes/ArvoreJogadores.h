@@ -4,12 +4,12 @@
 #include "Domino.h"
 
 //No da arvore de jogadores.
-typedef struct No{
+typedef struct NoArvore{
     Jogador dado;
-    No* direita, *esquerda;
-}No;
+    struct NoArvore* direita, *esquerda;
+}NoArvore;
 
-typedef No* ArvJogador; 
+typedef NoArvore* ArvJogador; 
 
 ArvJogador* cria_cadastro_jogadores();
 int insere_jogador(ArvJogador* raiz, Jogador j);

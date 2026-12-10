@@ -9,15 +9,15 @@ Roda* cria_roda(){
 int insere_na_roda(Roda* r, int codigoJogador){
     if(!r) return 0;
 
-    No *novo = malloc(sizeof(No));
-    if(novo == NULL) return 0;
+    NoRoda *novo = malloc(sizeof(NoRoda));
+    if(!novo) return 0;
 
     novo->dado.codigo = codigoJogador; 
     if((*r) == NULL){
         *r = novo;
         novo->prox = novo;
     }else{
-        No *aux = *r;
+        NoRoda *aux = *r;
         while(aux->prox != (*r)){
             aux = aux->prox;
         }

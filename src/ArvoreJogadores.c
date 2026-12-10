@@ -9,8 +9,8 @@ ArvJogador* cria_cadastro_jogadores(){
 int insere_jogador(ArvJogador* raiz, Jogador j){
     if(!raiz) return 0;
 
-    No* novo;
-    novo = malloc(sizeof(No));
+    NoArvore* novo;
+    novo = malloc(sizeof(NoArvore));
     if(!novo) return 0;
 
     novo->dado = j;
@@ -20,8 +20,8 @@ int insere_jogador(ArvJogador* raiz, Jogador j){
     if(*raiz == NULL)
         *raiz = novo;
     else{
-        No* atual = *raiz;
-        No* ant = NULL;
+        NoArvore* atual = *raiz;
+        NoArvore* ant = NULL;
 
         while(atual != NULL){
             ant = atual;
@@ -51,23 +51,24 @@ void imprime_jogadores_em_ordem(ArvJogador* raiz){
     if(!raiz) return;
 
     if(*raiz != NULL){
-        emOrdem_ArvBin(&((*raiz)->esquerda));
+        imprime_jogadores_em_ordem(&((*raiz)->esquerda));
         printf("Codigo: %d\n",(*raiz)->dado.codigo);
         printf("Nome: %s\n",(*raiz)->dado.nome);
         printf("Partidas jogadas: %d\n",(*raiz)->dado.partidas);
         printf("Total de pontos: %d\n",(*raiz)->dado.pontos);
         printf("Total de vitrorias: %d\n",(*raiz)->dado.vitorias);
-        emOrdem_ArvBin(&((*raiz)->direita));
+        printf("==============================\n\n");
+        imprime_jogadores_em_ordem(&((*raiz)->direita));
     }
 }
 
 Jogador* consulta_jogador(ArvJogador* raiz, int codigo){
     if(!raiz) return 0;
 
-    No* atual = *raiz;
+    NoArvore* atual = *raiz;
     while(atual != NULL){
         if(codigo == atual->dado.codigo){
-            return atual;
+            return &atual->dado;
         }
 
         if(codigo > atual->dado.codigo)
@@ -75,7 +76,5 @@ Jogador* consulta_jogador(ArvJogador* raiz, int codigo){
         else
             atual = atual->esquerda;
     }
-
-    printf("Jogador de codigo %d nao encontrado ou inexistente!\n\n", codigo);
     return NULL;
 }

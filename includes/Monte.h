@@ -2,6 +2,7 @@
 #define MONTE_H
 
 #include "Domino.h"
+#include "includes/Mao.h"
 
 typedef struct{
     Pedra dados [TOTAL_PEDRAS];

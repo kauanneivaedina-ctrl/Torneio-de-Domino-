@@ -1,12 +1,17 @@
+#ifndef MAO_H_H
+#define MAO_H_H
+
 #include "Domino.h"
 
 //No da lista encadeada Mao
-typedef struct No{
+typedef struct NoMao{
     Pedra dado;
-    No* prox;
-}No;
+    struct NoMao* prox;
+}NoMao;
 
-typedef No* Mao;
+typedef NoMao* Mao;
 
 Mao* cria_mao();
 int insere_pedra_mao(Mao* mao, Pedra p);
+
+#endif

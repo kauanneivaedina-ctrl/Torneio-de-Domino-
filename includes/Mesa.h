@@ -1,9 +1,14 @@
+#ifndef MESA_H
+#define MESA_H
+
 #include "Domino.h"
 
 //No da lista duplamente encadeada Mesa;
-typedef struct No{
+typedef struct NoMesa{
     Pedra dado;
-    No* prox, *ant;
-}No;
+    struct NoMesa* prox, *ant;
+}NoMesa;
 
-typedef No* Mesa;
+typedef NoMesa* Mesa;
+
+#endif
