@@ -7,6 +7,6 @@
 #include "Mao.h"
 #include "Mesa.h" 
 
-
+int joga_partida(Roda* r, ArvJogador* jogadores, Mao* maos[4], Mesa* m);
 
 #endif

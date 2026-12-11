@@ -13,5 +13,7 @@ typedef NoMao* Mao;
 
 Mao* cria_mao();
 int insere_pedra_mao(Mao* mao, Pedra p);
+int remove_pedra_mao(Mao* mao, Pedra p);
+int escolhe_pedra(Mao* mao, int esq, int dir, Pedra* escolhida);
 
 #endif

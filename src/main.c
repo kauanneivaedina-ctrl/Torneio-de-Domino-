@@ -12,9 +12,7 @@ int main(){
     Monte* monte = cria_monte_completo();
 
     Mao* maos[4];
-    for (int i = 0; i < 4; i++) {
-    maos[i] = cria_mao();
-    }
+    for (int i = 0; i < 4; i++) maos[i] = cria_mao();
 
     Jogador teste[4] = {
         {10, "Seu ze", 0, 0, 0},
@@ -49,6 +47,7 @@ int main(){
                 for(int i = 0; i < 4; i++){
                     insere_jogador(Raiz, teste[i]);
                 }
+                break;
                 Jogador atual;
 
                 printf("Insira o codigo do jogador: ");
@@ -97,6 +96,11 @@ int main(){
 
                 system("pause");
                 break;
+            }
+
+            case 5:{
+
+
             }
 
             case 6:

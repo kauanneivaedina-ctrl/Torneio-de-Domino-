@@ -9,6 +9,15 @@ Roda* cria_roda(){
 int insere_na_roda(Roda* r, int codigoJogador){
     if(!r) return 0;
 
+    if(*r != NULL){
+        NoRoda* atual = *r;
+        for(int i = 0; i < 4; i++){
+            if(atual->dado.codigo == codigoJogador){
+                return 0;       //retorna 0 se o jogador já estiver na roda.
+            }
+        }
+    }
+
     NoRoda *novo = malloc(sizeof(NoRoda));
     if(!novo) return 0;
 
