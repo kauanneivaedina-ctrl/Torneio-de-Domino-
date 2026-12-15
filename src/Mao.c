@@ -54,3 +54,37 @@ int remove_pedra_mao(Mao* mao, Pedra p) {
     free(atual);
     return 1;
 }
+
+int escolhe_pedra(Mao* mao, int esq, int dir, Pedra* escolhida){
+    if(!mao || !*mao) return 0;
+
+    if (esq == -1 && dir == -1) {
+        *escolhida = (*mao)->dado;
+        return 1;
+    }
+
+    NoMao* atual = *mao;
+    while(atual != NULL){
+        if(atual->dado.lado1 == esq || atual->dado.lado1 == dir || atual->dado.lado2 == dir || atual->dado.lado2 == esq){
+            *escolhida = atual->dado;
+            return 1;
+        }
+        atual = atual->prox;
+    }
+
+    return 0;
+}
+
+int soma_pontos_mao(Mao* mao){
+    if(!mao || !*mao) return 0;
+
+    int soma = 0;
+    NoMao* atual = *mao;
+
+    while(atual != NULL){
+        soma += (atual->dado.lado1 + atual->dado.lado2);
+        atual = atual->prox;
+    }
+
+    return soma;
+}

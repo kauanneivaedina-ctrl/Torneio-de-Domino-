@@ -35,3 +35,16 @@ int insere_na_roda(Roda* r, int codigoJogador){
     }
     return 1;
 }
+
+int jogador_da_vez(Roda* r){
+    if(!r || !*r) return -1;
+
+    return (*r)->dado.codigo;
+}
+
+int passa_vez(Roda* r){
+    if(!r || !*r) return 0;
+
+    *r = (*r)->prox;
+    return 1;
+}

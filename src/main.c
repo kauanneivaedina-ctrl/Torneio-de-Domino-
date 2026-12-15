@@ -19,6 +19,8 @@ int main(){
         {4, "Dona Lia", 0, 0, 0},
         {15, "Tonho", 0, 0, 0},
         {2, "Marta", 0, 0, 0}};
+
+    Pedra p_atual;
     Jogador *atual = NULL;
     int codigo_atual;
 
@@ -79,10 +81,11 @@ int main(){
                     atual = consulta_jogador(Raiz, codigo_atual);
                     if (atual == NULL) {
                         printf("Jogador nao encontrado!\n");
-                        i--; // Opcional: repete a iteracao para nao perder a vaga no for
+                        i--;
                         system("pause");
                     } else if (insere_na_roda(roda, codigo_atual)) {
                         printf("Jogador %s inserido na mesa\n", atual->nome);
+                        system("pause");
                     } else {
                         printf("Erro ao inserir jogador!\n");
                     }
@@ -105,6 +108,7 @@ int main(){
 
             case 6:
                 printf("Jogadores disponiveis:\n\n");
+                system("cls");
                 imprime_jogadores_em_ordem(Raiz);
                 printf("Digite o codigo do jogador que deseja consultar: ");
                 scanf("%d", &codigo_atual);
@@ -112,14 +116,8 @@ int main(){
                 if(consulta_jogador(Raiz, codigo_atual) != NULL){
                     atual = consulta_jogador(Raiz, codigo_atual);
 
-                    printf("================================\n");
-                    printf("Codigo do jogador: %d\n", atual->codigo);
-                    printf("Nome do jogador: %s\n", atual->nome);
-                    printf("Quantidade de partidas jogadas do jogador: %d\n", atual->partidas);
-                    printf("Quantidade de vitorias do jogador: %d\n", atual->vitorias);
-                    printf("Total de pontos do jogador: %d\n", atual->pontos);
-                    printf("================================\n");
-
+                    system("cls");
+                    imprime_jogador(*atual);
                 }else{
                     printf("Jogador de codigo %d nao encontrado ou inexistente!\n\n", atual->codigo);
                 }

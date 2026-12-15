@@ -19,4 +19,11 @@ typedef struct {
     int pontos;
 } Jogador;
 
+typedef struct NoLista{
+    Jogador dado;
+    struct NoLista* prox;
+}NoLista;
+
+typedef NoLista* Lista;
+
 #endif

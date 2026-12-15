@@ -47,17 +47,21 @@ int insere_jogador(ArvJogador* raiz, Jogador j){
     return 1;
 }
 
+void imprime_jogador(Jogador j){
+    printf("Codigo: %d\n", j.codigo);
+    printf("Nome: %s\n", j.nome);
+    printf("Partidas jogadas: %d\n", j.partidas);
+    printf("Total de pontos: %d\n", j.pontos);
+    printf("Total de vitrorias: %d\n", j.vitorias);
+    printf("==============================\n\n");
+}
+
 void imprime_jogadores_em_ordem(ArvJogador* raiz){
     if(!raiz) return;
 
     if(*raiz != NULL){
         imprime_jogadores_em_ordem(&((*raiz)->esquerda));
-        printf("Codigo: %d\n",(*raiz)->dado.codigo);
-        printf("Nome: %s\n",(*raiz)->dado.nome);
-        printf("Partidas jogadas: %d\n",(*raiz)->dado.partidas);
-        printf("Total de pontos: %d\n",(*raiz)->dado.pontos);
-        printf("Total de vitrorias: %d\n",(*raiz)->dado.vitorias);
-        printf("==============================\n\n");
+        imprime_jogador((*raiz)->dado);
         imprime_jogadores_em_ordem(&((*raiz)->direita));
     }
 }
@@ -78,3 +82,4 @@ Jogador* consulta_jogador(ArvJogador* raiz, int codigo){
     }
     return NULL;
 }
+
