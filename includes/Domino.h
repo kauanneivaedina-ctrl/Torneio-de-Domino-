@@ -19,18 +19,11 @@ typedef struct {
     int pontos;
 } Jogador;
 
-typedef struct NoLista{
+typedef struct NoLista {
     Jogador dado;
     struct NoLista* prox;
-}NoLista;
+} NoLista;
 
 typedef NoLista* Lista;
-
-static inline void limpar_buffer(void) {
-    int caractere = getchar();
-    while (caractere != '\n' && caractere != EOF) {
-        caractere = getchar();
-    }
-}
 
 #endif

@@ -1,139 +1,109 @@
 #include "../includes/Mao.h"
 
 Mao* cria_mao() {
-    Mao* nova_mao = malloc(sizeof(Mao));
-    if (nova_mao != NULL) {
-        *nova_mao = NULL;
+    Mao* mao = malloc(sizeof(Mao));
+    if (mao != NULL) {
+        *mao = NULL;
     }
-    return nova_mao;
+    return mao;
 }
 
-int insere_pedra_mao(Mao* mao, Pedra pedra) {
+int insere_pedra_mao(Mao* mao, Pedra p) {
     if (mao == NULL) {
         return 0;
     }
 
-    NoMao* novo_no = malloc(sizeof(NoMao));
-    if (novo_no == NULL) {
+    NoMao* novo = malloc(sizeof(NoMao));
+    if (novo == NULL) {
         return 0;
     }
-
-    novo_no->dado = pedra;
-    novo_no->prox = NULL;
+    novo->dado = p;
+    novo->prox = NULL;
 
     if (*mao == NULL) {
-        *mao = novo_no;
+        *mao = novo;
     } else {
-        NoMao* no_atual = *mao;
-        while (no_atual->prox != NULL) {
-            no_atual = no_atual->prox;
+        NoMao* atual = *mao;
+        while (atual->prox != NULL) {
+            atual = atual->prox;
         }
-        no_atual->prox = novo_no;
+        atual->prox = novo;
     }
-
     return 1;
 }
 
-static int pedras_iguais(Pedra primeira, Pedra segunda) {
-    int mesma_ordem = (primeira.lado1 == segunda.lado1 && primeira.lado2 == segunda.lado2);
-    int ordem_invertida = (primeira.lado1 == segunda.lado2 && primeira.lado2 == segunda.lado1);
-    return mesma_ordem || ordem_invertida;
+static int mesma_pedra(Pedra a, Pedra b) {
+    return (a.lado1 == b.lado1 && a.lado2 == b.lado2) ||
+           (a.lado1 == b.lado2 && a.lado2 == b.lado1);
 }
 
-static int pedra_encaixa_na_ponta(Pedra pedra, int valor_ponta) {
-    return (pedra.lado1 == valor_ponta || pedra.lado2 == valor_ponta);
-}
-
-int remove_pedra_mao(Mao* mao, Pedra pedra) {
+int remove_pedra_mao(Mao* mao, Pedra p) {
     if (mao == NULL || *mao == NULL) {
         return 0;
     }
 
-    NoMao* no_anterior = NULL;
-    NoMao* no_atual = *mao;
-
-    while (no_atual != NULL && !pedras_iguais(no_atual->dado, pedra)) {
-        no_anterior = no_atual;
-        no_atual = no_atual->prox;
+    NoMao* ant = NULL;
+    NoMao* atual = *mao;
+    while (atual != NULL && !mesma_pedra(atual->dado, p)) {
+        ant = atual;
+        atual = atual->prox;
     }
-
-    if (no_atual == NULL) {
+    if (atual == NULL) {
         return 0;
     }
 
-    if (no_anterior == NULL) {
-        *mao = no_atual->prox;
+    if (ant == NULL) {
+        *mao = atual->prox;
     } else {
-        no_anterior->prox = no_atual->prox;
+        ant->prox = atual->prox;
     }
-
-    free(no_atual);
+    free(atual);
     return 1;
 }
 
-int escolhe_pedra(Mao* mao, int ponta_esq, int ponta_dir, Pedra* pedra_escolhida) {
-    if (mao == NULL || *mao == NULL || pedra_escolhida == NULL) {
+int escolhe_pedra(Mao* mao, int esq, int dir, Pedra* escolhida) {
+    if (mao == NULL || *mao == NULL || escolhida == NULL) {
         return 0;
     }
 
-    if (ponta_esq == -1 && ponta_dir == -1) {
-        if (mao_tem_pedra(mao, 6, 6)) {
-            pedra_escolhida->lado1 = 6;
-            pedra_escolhida->lado2 = 6;
-        } else {
-            *pedra_escolhida = (*mao)->dado;
+    if (esq == -1 && dir == -1) {
+        NoMao* atual = *mao;
+        while (atual != NULL) {
+            if (atual->dado.lado1 == 6 && atual->dado.lado2 == 6) {
+                *escolhida = atual->dado;
+                return 1;
+            }
+            atual = atual->prox;
         }
+        *escolhida = (*mao)->dado;
         return 1;
     }
 
-    NoMao* no_atual = *mao;
-    while (no_atual != NULL) {
-        int encaixa_esq = pedra_encaixa_na_ponta(no_atual->dado, ponta_esq);
-        int encaixa_dir = pedra_encaixa_na_ponta(no_atual->dado, ponta_dir);
-        if (encaixa_esq || encaixa_dir) {
-            *pedra_escolhida = no_atual->dado;
+    NoMao* atual = *mao;
+    while (atual != NULL) {
+        int l1 = atual->dado.lado1;
+        int l2 = atual->dado.lado2;
+        if (l1 == esq || l2 == esq || l1 == dir || l2 == dir) {
+            *escolhida = atual->dado;
             return 1;
         }
-        no_atual = no_atual->prox;
+        atual = atual->prox;
     }
-
     return 0;
 }
 
 int soma_pontos_mao(Mao* mao) {
-    if (mao == NULL || *mao == NULL) {
+    if (mao == NULL) {
         return 0;
     }
 
-    int soma_pontos = 0;
-    NoMao* no_atual = *mao;
-
-    while (no_atual != NULL) {
-        soma_pontos += no_atual->dado.lado1 + no_atual->dado.lado2;
-        no_atual = no_atual->prox;
+    int soma = 0;
+    NoMao* atual = *mao;
+    while (atual != NULL) {
+        soma += atual->dado.lado1 + atual->dado.lado2;
+        atual = atual->prox;
     }
-
-    return soma_pontos;
-}
-
-int mao_tem_pedra(Mao* mao, int lado1, int lado2) {
-    if (mao == NULL || *mao == NULL) {
-        return 0;
-    }
-
-    Pedra pedra_procurada;
-    pedra_procurada.lado1 = lado1;
-    pedra_procurada.lado2 = lado2;
-
-    NoMao* no_atual = *mao;
-    while (no_atual != NULL) {
-        if (pedras_iguais(no_atual->dado, pedra_procurada)) {
-            return 1;
-        }
-        no_atual = no_atual->prox;
-    }
-
-    return 0;
+    return soma;
 }
 
 void imprime_mao(Mao* mao) {
@@ -142,10 +112,10 @@ void imprime_mao(Mao* mao) {
         return;
     }
 
-    NoMao* no_atual = *mao;
-    while (no_atual != NULL) {
-        printf("[%d|%d] ", no_atual->dado.lado1, no_atual->dado.lado2);
-        no_atual = no_atual->prox;
+    NoMao* atual = *mao;
+    while (atual != NULL) {
+        printf("[%d|%d] ", atual->dado.lado1, atual->dado.lado2);
+        atual = atual->prox;
     }
     printf("\n");
 }
@@ -155,11 +125,10 @@ void libera_mao(Mao* mao) {
         return;
     }
 
-    NoMao* no_para_liberar;
     while (*mao != NULL) {
-        no_para_liberar = *mao;
+        NoMao* temp = *mao;
         *mao = (*mao)->prox;
-        free(no_para_liberar);
+        free(temp);
     }
     free(mao);
 }

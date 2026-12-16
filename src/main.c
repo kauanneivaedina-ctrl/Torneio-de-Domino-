@@ -10,68 +10,48 @@
 #include <windows.h>
 #endif
 
-static int ler_inteiro(int* destino) {
-    int resultado_leitura = scanf("%d", destino);
-    if (resultado_leitura == EOF) {
+static void limpar_entrada(void) {
+    int c = getchar();
+    while (c != '\n' && c != EOF) {
+        c = getchar();
+    }
+}
+
+static int ler_inteiro(int* valor) {
+    int res = scanf("%d", valor);
+    if (res == EOF) {
         return -1;
     }
-
-    limpar_buffer();
-    if (resultado_leitura == 1) {
-        return 1;
-    }
-    return 0;
+    limpar_entrada();
+    return res == 1;
 }
 
-static int ler_codigo_com_mensagem(const char* mensagem, int* codigo, int* fim_da_entrada) {
-    printf("%s", mensagem);
-    int resultado_leitura = ler_inteiro(codigo);
-
-    if (resultado_leitura == -1) {
-        *fim_da_entrada = 1;
-        return 0;
-    }
-    if (resultado_leitura == 0) {
-        printf("Código inválido!\n");
-        return 0;
-    }
-    return 1;
-}
-
-static void listar_jogadores_disponiveis(ArvJogador* cadastro_jogadores) {
-    printf("\nJogadores disponíveis:\n");
-    imprime_jogadores_em_ordem(cadastro_jogadores);
-}
-
-static void mostrar_mesa_e_maos(Roda* roda, ArvJogador* cadastro_jogadores, Mao* maos[4], Mesa* mesa) {
+static void mostrar_mesa_e_maos(Roda* roda, ArvJogador* cadastro, Mao* maos[4], Mesa* mesa) {
     printf("\n--- MESA ATUAL ---\n");
     imprime_mesa(mesa);
 
-    int quantidade_jogadores = tamanho_roda(roda);
-    if (quantidade_jogadores == 0) {
+    if (roda == NULL || *roda == NULL) {
         printf("\nNenhum jogador na mesa no momento.\n");
         return;
     }
 
     printf("\n--- MÃOS DOS JOGADORES ---\n");
-    NoRoda* no_roda = *roda;
-    for (int i = 0; i < quantidade_jogadores; i++) {
-        Jogador* jogador = consulta_jogador(cadastro_jogadores, no_roda->codigo);
-        const char* nome_jogador = "Jogador";
-        if (jogador != NULL) {
-            nome_jogador = jogador->nome;
+    NoRoda* no = *roda;
+    do {
+        Jogador* j = consulta_jogador(cadastro, no->codigo);
+        const char* nome = "Jogador";
+        if (j != NULL) {
+            nome = j->nome;
         }
-
-        int pontos_mao = soma_pontos_mao(maos[no_roda->indiceMao]);
-        printf("%s (Cód. %d) [%d pts]: ", nome_jogador, no_roda->codigo, pontos_mao);
-        imprime_mao(maos[no_roda->indiceMao]);
-        no_roda = no_roda->prox;
-    }
+        printf("%s (Cód. %d) [%d pts]: ", nome, no->codigo, soma_pontos_mao(maos[no->indiceMao]));
+        imprime_mao(maos[no->indiceMao]);
+        no = no->prox;
+    } while (no != *roda);
 }
 
-static void exibir_menu_principal(void) {
+static void exibir_menu(void) {
     printf("\n=========================================\n");
-    printf("          MENU DO TORNEIO\n");
+    printf("             MENU DO TORNEIO\n");
     printf("=========================================\n");
     printf("1. Cadastrar jogador\n");
     printf("2. Montar mesa (escolher os 4 jogadores da partida)\n");
@@ -82,133 +62,9 @@ static void exibir_menu_principal(void) {
     printf("7. Classificação do torneio\n");
     printf("8. Sair\n");
     printf("9. Carregar jogadores do cenário de teste (10, 4, 15, 2)\n");
-    printf("10. Estatísticas gerais do torneio\n");
+    printf("10. Contagem de números na mesa\n");
     printf("=========================================\n");
     printf("Escolha uma opção: ");
-}
-
-static void opcao_cadastrar_jogador(ArvJogador* cadastro_jogadores, int* fim_da_entrada) {
-    Jogador novo_jogador;
-
-    if (!ler_codigo_com_mensagem("Insira o código do jogador: ", &novo_jogador.codigo, fim_da_entrada)) {
-        return;
-    }
-
-    printf("Insira o nome do jogador: ");
-    int resultado_leitura = scanf(" %39[^\n]", novo_jogador.nome);
-    if (resultado_leitura == EOF) {
-        *fim_da_entrada = 1;
-        return;
-    }
-    limpar_buffer();
-    if (resultado_leitura != 1) {
-        printf("Nome inválido!\n");
-        return;
-    }
-
-    novo_jogador.partidas = 0;
-    novo_jogador.vitorias = 0;
-    novo_jogador.pontos = 0;
-
-    if (insere_jogador(cadastro_jogadores, novo_jogador)) {
-        printf("Jogador %s inserido com o código %d.\n", novo_jogador.nome, novo_jogador.codigo);
-    } else {
-        printf("O código %d já está sendo usado!\n", novo_jogador.codigo);
-    }
-}
-
-static int preencher_mesa_e_distribuir(
-    ArvJogador* cadastro_jogadores,
-    Roda* roda,
-    Mao* maos[4],
-    Monte* monte,
-    int* fim_da_entrada
-) {
-    for (int vaga = 0; vaga < 4; vaga++) {
-        int codigo_atual = 0;
-        char mensagem[64];
-
-        listar_jogadores_disponiveis(cadastro_jogadores);
-        snprintf(mensagem, sizeof(mensagem), "Escolha o %dº jogador pelo código: ", vaga + 1);
-
-        if (!ler_codigo_com_mensagem(mensagem, &codigo_atual, fim_da_entrada)) {
-            if (*fim_da_entrada) {
-                return 0;
-            }
-            vaga--;
-            continue;
-        }
-
-        Jogador* jogador_encontrado = consulta_jogador(cadastro_jogadores, codigo_atual);
-        if (jogador_encontrado == NULL) {
-            printf("Jogador não encontrado!\n");
-            vaga--;
-        } else if (insere_na_roda(roda, codigo_atual)) {
-            printf("Jogador %s inserido na mesa.\n", jogador_encontrado->nome);
-        } else {
-            printf("Jogador já está na mesa! Escolha outro.\n");
-            vaga--;
-        }
-    }
-
-    embaralha_monte(monte);
-    if (distribui_pedras(monte, maos)) {
-        printf("\nPedras embaralhadas e distribuídas aos 4 jogadores.\n");
-        return 1;
-    }
-
-    printf("\nErro ao distribuir pedras!\n");
-    return 0;
-}
-
-static void opcao_jogar_partida(
-    Roda* roda,
-    ArvJogador* cadastro_jogadores,
-    Mao* maos[4],
-    Mesa* mesa,
-    int passo_a_passo
-) {
-    int codigo_vencedor;
-    if (passo_a_passo) {
-        codigo_vencedor = joga_partida_passo_a_passo(roda, cadastro_jogadores, maos, mesa);
-        printf("\n=== FIM DA PARTIDA ===\n");
-    } else {
-        codigo_vencedor = joga_partida(roda, cadastro_jogadores, maos, mesa);
-        printf("\n=== FIM DA PARTIDA AUTOMÁTICA ===\n");
-    }
-
-    Jogador* vencedor = consulta_jogador(cadastro_jogadores, codigo_vencedor);
-    if (vencedor != NULL) {
-        printf("Vencedor: %s (Cód. %d) | Vitórias: %d | Pontos totais: %d\n",
-               vencedor->nome, codigo_vencedor, vencedor->vitorias, vencedor->pontos);
-    } else {
-        printf("Vencedor: Desconhecido (Cód. %d) | Vitórias: 0 | Pontos totais: 0\n",
-               codigo_vencedor);
-    }
-
-    printf("Mesa final: ");
-    imprime_mesa(mesa);
-}
-
-static void opcao_consultar_jogador(ArvJogador* cadastro_jogadores, int* fim_da_entrada) {
-    if (total_jogadores(cadastro_jogadores) == 0) {
-        printf("Nenhum jogador cadastrado!\n");
-        return;
-    }
-
-    int codigo_atual = 0;
-    listar_jogadores_disponiveis(cadastro_jogadores);
-    if (!ler_codigo_com_mensagem("Digite o código do jogador que deseja consultar: ", &codigo_atual, fim_da_entrada)) {
-        return;
-    }
-
-    Jogador* jogador_encontrado = consulta_jogador(cadastro_jogadores, codigo_atual);
-    if (jogador_encontrado != NULL) {
-        printf("\n");
-        imprime_jogador(*jogador_encontrado);
-    } else {
-        printf("Jogador de código %d não encontrado ou inexistente!\n", codigo_atual);
-    }
 }
 
 int main(void) {
@@ -218,17 +74,16 @@ int main(void) {
 
     srand(7);
 
-    ArvJogador* cadastro_jogadores = cria_cadastro_jogadores();
+    ArvJogador* cadastro = cria_cadastro_jogadores();
     Roda* roda = cria_roda();
     Monte* monte = cria_monte_completo();
     Mesa* mesa = cria_mesa();
-
     Mao* maos[4];
     for (int i = 0; i < 4; i++) {
         maos[i] = cria_mao();
     }
 
-    Jogador jogadores_teste[4] = {
+    Jogador testes[4] = {
         {10, "Seu Zé", 0, 0, 0},
         {4, "Dona Lia", 0, 0, 0},
         {15, "Tonho", 0, 0, 0},
@@ -238,29 +93,53 @@ int main(void) {
     int mesa_pronta = 0;
     int opcao = 0;
 
-    do {
-        exibir_menu_principal();
-
-        int resultado_leitura = ler_inteiro(&opcao);
-        if (resultado_leitura == -1) {
-            printf("\nFim da entrada detectado. Encerrando sistema...\n");
+    while (opcao != 8) {
+        exibir_menu();
+        int res = ler_inteiro(&opcao);
+        if (res == -1) {
             break;
         }
-        if (resultado_leitura == 0) {
+        if (res == 0) {
             printf("Entrada inválida! Digite um número.\n");
-            opcao = -1;
             continue;
         }
 
-        int fim_da_entrada = 0;
-
         switch (opcao) {
-            case 1:
-                opcao_cadastrar_jogador(cadastro_jogadores, &fim_da_entrada);
-                break;
+            case 1: {
+                Jogador novo = {0, "", 0, 0, 0};
+                printf("Código do jogador: ");
+                res = ler_inteiro(&novo.codigo);
+                if (res == -1) {
+                    opcao = 8;
+                    break;
+                }
+                if (res == 0) {
+                    printf("Código inválido!\n");
+                    break;
+                }
 
-            case 2:
-                if (total_jogadores(cadastro_jogadores) < 4) {
+                printf("Nome do jogador: ");
+                res = scanf(" %39[^\n]", novo.nome);
+                if (res == EOF) {
+                    opcao = 8;
+                    break;
+                }
+                limpar_entrada();
+                if (res != 1) {
+                    printf("Nome inválido!\n");
+                    break;
+                }
+
+                if (insere_jogador(cadastro, novo)) {
+                    printf("Jogador %s (Cód. %d) cadastrado.\n", novo.nome, novo.codigo);
+                } else {
+                    printf("O código %d já está em uso!\n", novo.codigo);
+                }
+                break;
+            }
+
+            case 2: {
+                if (total_jogadores(cadastro) < 4) {
                     printf("Cadastre pelo menos 4 jogadores antes de montar a mesa!\n");
                     mesa_pronta = 0;
                     break;
@@ -274,35 +153,105 @@ int main(void) {
                     libera_mao(maos[i]);
                     maos[i] = cria_mao();
                 }
+                mesa_pronta = 0;
 
-                mesa_pronta = preencher_mesa_e_distribuir(
-                    cadastro_jogadores, roda, maos, monte, &fim_da_entrada
-                );
-                break;
+                printf("\nJogadores cadastrados:\n");
+                imprime_jogadores_em_ordem(cadastro);
 
-            case 3:
-            case 4:
-                if (!mesa_pronta) {
-                    printf("Monte a mesa (opção 2) antes de iniciar uma partida!\n");
-                } else {
-                    int passo_a_passo = (opcao == 3);
-                    opcao_jogar_partida(roda, cadastro_jogadores, maos, mesa, passo_a_passo);
-                    mesa_pronta = 0;
+                int vaga = 0;
+                while (vaga < 4) {
+                    int cod = 0;
+                    printf("Código do %dº jogador: ", vaga + 1);
+                    res = ler_inteiro(&cod);
+                    if (res == -1) {
+                        opcao = 8;
+                        break;
+                    }
+                    if (res == 0) {
+                        printf("Código inválido!\n");
+                        continue;
+                    }
+
+                    Jogador* j = consulta_jogador(cadastro, cod);
+                    if (j == NULL) {
+                        printf("Jogador não encontrado!\n");
+                    } else if (!insere_na_roda(roda, cod)) {
+                        printf("Jogador já está na mesa! Escolha outro.\n");
+                    } else {
+                        printf("Jogador %s inserido na mesa.\n", j->nome);
+                        vaga++;
+                    }
+                }
+
+                if (opcao != 8) {
+                    embaralha_monte(monte);
+                    if (distribui_pedras(monte, maos)) {
+                        mesa_pronta = 1;
+                        printf("\nPedras embaralhadas e distribuídas aos 4 jogadores.\n");
+                    }
                 }
                 break;
+            }
+
+            case 3:
+            case 4: {
+                if (!mesa_pronta) {
+                    printf("Monte a mesa (opção 2) antes de iniciar uma partida!\n");
+                    break;
+                }
+                int cod_venc;
+                if (opcao == 3) {
+                    cod_venc = joga_partida_passo_a_passo(roda, cadastro, maos, mesa);
+                } else {
+                    cod_venc = joga_partida(roda, cadastro, maos, mesa);
+                }
+
+                printf("\n=== FIM DA PARTIDA ===\n");
+                Jogador* v = consulta_jogador(cadastro, cod_venc);
+                if (v != NULL) {
+                    printf("Vencedor: %s (Cód. %d) | Vitórias: %d | Pontos totais: %d\n",
+                           v->nome, cod_venc, v->vitorias, v->pontos);
+                }
+                printf("Mesa final: ");
+                imprime_mesa(mesa);
+                mesa_pronta = 0;
+                break;
+            }
 
             case 5:
-                mostrar_mesa_e_maos(roda, cadastro_jogadores, maos, mesa);
+                mostrar_mesa_e_maos(roda, cadastro, maos, mesa);
                 break;
 
-            case 6:
-                opcao_consultar_jogador(cadastro_jogadores, &fim_da_entrada);
+            case 6: {
+                if (*cadastro == NULL) {
+                    printf("Nenhum jogador cadastrado!\n");
+                    break;
+                }
+                int cod = 0;
+                printf("Código do jogador para consulta: ");
+                res = ler_inteiro(&cod);
+                if (res == -1) {
+                    opcao = 8;
+                    break;
+                }
+                if (res == 0) {
+                    printf("Código inválido!\n");
+                    break;
+                }
+                Jogador* j = consulta_jogador(cadastro, cod);
+                if (j != NULL) {
+                    printf("\nCód: %d | Nome: %s | Partidas: %d | Vitórias: %d | Pontos: %d\n",
+                           j->codigo, j->nome, j->partidas, j->vitorias, j->pontos);
+                } else {
+                    printf("Jogador de código %d não encontrado!\n", cod);
+                }
                 break;
+            }
 
             case 7: {
-                Lista* classificacao = gera_classificacao(cadastro_jogadores);
-                imprime_classificacao(classificacao);
-                libera_lista_classificacao(classificacao);
+                Lista* lista = gera_classificacao(cadastro);
+                imprime_classificacao(lista);
+                libera_lista_classificacao(lista);
                 break;
             }
 
@@ -313,28 +262,23 @@ int main(void) {
             case 9: {
                 int inseridos = 0;
                 for (int i = 0; i < 4; i++) {
-                    if (insere_jogador(cadastro_jogadores, jogadores_teste[i])) {
+                    if (insere_jogador(cadastro, testes[i])) {
                         inseridos++;
                     }
                 }
-                printf("%d jogador(es) de teste inserido(s) no cadastro.\n", inseridos);
+                printf("%d jogador(es) de teste inserido(s).\n", inseridos);
                 break;
             }
 
             case 10:
-                imprime_estatisticas_torneio(cadastro_jogadores);
+                imprime_contagem_mesa(mesa);
                 break;
 
             default:
                 printf("Opção inválida! Escolha de 1 a 10.\n");
                 break;
         }
-
-        if (fim_da_entrada) {
-            printf("\nFim da entrada detectado. Encerrando sistema...\n");
-            opcao = 8;
-        }
-    } while (opcao != 8);
+    }
 
     libera_mesa(mesa);
     for (int i = 0; i < 4; i++) {
@@ -342,7 +286,7 @@ int main(void) {
     }
     libera_roda(roda);
     libera_monte(monte);
-    libera_cadastro_jogadores(cadastro_jogadores);
+    libera_cadastro_jogadores(cadastro);
 
     return 0;
 }

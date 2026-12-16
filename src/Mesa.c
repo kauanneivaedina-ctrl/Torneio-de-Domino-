@@ -1,140 +1,146 @@
 #include "../includes/Mesa.h"
 
-static void vira_pedra(Pedra* pedra) {
-    int lado_temporario = pedra->lado1;
-    pedra->lado1 = pedra->lado2;
-    pedra->lado2 = lado_temporario;
-}
-
-static NoMesa* ultimo_no_mesa(Mesa* mesa) {
-    if (mesa == NULL || *mesa == NULL) {
-        return NULL;
-    }
-
-    NoMesa* no_atual = *mesa;
-    while (no_atual->prox != NULL) {
-        no_atual = no_atual->prox;
-    }
-    return no_atual;
+static void vira_pedra(Pedra* p) {
+    int temp = p->lado1;
+    p->lado1 = p->lado2;
+    p->lado2 = temp;
 }
 
 Mesa* cria_mesa() {
-    Mesa* nova_mesa = malloc(sizeof(Mesa));
-    if (nova_mesa != NULL) {
-        *nova_mesa = NULL;
+    Mesa* m = malloc(sizeof(Mesa));
+    if (m != NULL) {
+        *m = NULL;
     }
-    return nova_mesa;
+    return m;
 }
 
-int joga_na_esquerda(Mesa* mesa, Pedra pedra) {
-    if (mesa == NULL) {
+int joga_na_esquerda(Mesa* m, Pedra p) {
+    if (m == NULL) {
         return 0;
     }
 
-    if (*mesa != NULL) {
-        int valor_ponta = (*mesa)->dado.lado1;
-
-        if (pedra.lado1 == valor_ponta) {
-            vira_pedra(&pedra);
-        } else if (pedra.lado2 != valor_ponta) {
+    if (*m != NULL) {
+        int ponta = (*m)->dado.lado1;
+        if (p.lado1 == ponta) {
+            vira_pedra(&p);
+        } else if (p.lado2 != ponta) {
             return 0;
         }
     }
 
-    NoMesa* novo_no = malloc(sizeof(NoMesa));
-    if (novo_no == NULL) {
+    NoMesa* novo = malloc(sizeof(NoMesa));
+    if (novo == NULL) {
         return 0;
     }
+    novo->dado = p;
+    novo->ant = NULL;
+    novo->prox = *m;
 
-    novo_no->dado = pedra;
-    novo_no->ant = NULL;
-    novo_no->prox = *mesa;
-
-    if (*mesa != NULL) {
-        (*mesa)->ant = novo_no;
+    if (*m != NULL) {
+        (*m)->ant = novo;
     }
-    *mesa = novo_no;
-
+    *m = novo;
     return 1;
 }
 
-int joga_na_direita(Mesa* mesa, Pedra pedra) {
-    if (mesa == NULL) {
+int joga_na_direita(Mesa* m, Pedra p) {
+    if (m == NULL) {
         return 0;
     }
 
-    NoMesa* ultimo_no = ultimo_no_mesa(mesa);
-
-    if (ultimo_no != NULL) {
-        int valor_ponta = ultimo_no->dado.lado2;
-
-        if (pedra.lado2 == valor_ponta) {
-            vira_pedra(&pedra);
-        } else if (pedra.lado1 != valor_ponta) {
+    NoMesa* ultimo = *m;
+    if (ultimo != NULL) {
+        while (ultimo->prox != NULL) {
+            ultimo = ultimo->prox;
+        }
+        int ponta = ultimo->dado.lado2;
+        if (p.lado2 == ponta) {
+            vira_pedra(&p);
+        } else if (p.lado1 != ponta) {
             return 0;
         }
     }
 
-    NoMesa* novo_no = malloc(sizeof(NoMesa));
-    if (novo_no == NULL) {
+    NoMesa* novo = malloc(sizeof(NoMesa));
+    if (novo == NULL) {
         return 0;
     }
+    novo->dado = p;
+    novo->prox = NULL;
 
-    novo_no->dado = pedra;
-    novo_no->prox = NULL;
-
-    if (*mesa == NULL) {
-        novo_no->ant = NULL;
-        *mesa = novo_no;
+    if (*m == NULL) {
+        novo->ant = NULL;
+        *m = novo;
     } else {
-        ultimo_no->prox = novo_no;
-        novo_no->ant = ultimo_no;
+        ultimo->prox = novo;
+        novo->ant = ultimo;
     }
-
     return 1;
 }
 
-int ponta_esquerda(Mesa* mesa) {
-    if (mesa == NULL || *mesa == NULL) {
+int ponta_esquerda(Mesa* m) {
+    if (m == NULL || *m == NULL) {
         return -1;
     }
-
-    return (*mesa)->dado.lado1;
+    return (*m)->dado.lado1;
 }
 
-int ponta_direita(Mesa* mesa) {
-    NoMesa* ultimo_no = ultimo_no_mesa(mesa);
-    if (ultimo_no == NULL) {
+int ponta_direita(Mesa* m) {
+    if (m == NULL || *m == NULL) {
         return -1;
     }
-
-    return ultimo_no->dado.lado2;
+    NoMesa* atual = *m;
+    while (atual->prox != NULL) {
+        atual = atual->prox;
+    }
+    return atual->dado.lado2;
 }
 
-void imprime_mesa(Mesa* mesa) {
-    if (mesa == NULL || *mesa == NULL) {
+void imprime_mesa(Mesa* m) {
+    if (m == NULL || *m == NULL) {
         printf("(Mesa vazia)\n");
         return;
     }
 
-    NoMesa* no_atual = *mesa;
-    while (no_atual != NULL) {
-        printf("[%d|%d] ", no_atual->dado.lado1, no_atual->dado.lado2);
-        no_atual = no_atual->prox;
+    NoMesa* atual = *m;
+    while (atual != NULL) {
+        printf("[%d|%d] ", atual->dado.lado1, atual->dado.lado2);
+        atual = atual->prox;
     }
     printf("\n");
 }
 
-void libera_mesa(Mesa* mesa) {
-    if (mesa == NULL) {
+void libera_mesa(Mesa* m) {
+    if (m == NULL) {
         return;
     }
 
-    NoMesa* no_para_liberar;
-    while (*mesa != NULL) {
-        no_para_liberar = *mesa;
-        *mesa = (*mesa)->prox;
-        free(no_para_liberar);
+    while (*m != NULL) {
+        NoMesa* temp = *m;
+        *m = (*m)->prox;
+        free(temp);
     }
-    free(mesa);
+    free(m);
+}
+
+void imprime_contagem_mesa(Mesa* m) {
+    if (m == NULL || *m == NULL) {
+        printf("A mesa está vazia.\n");
+        return;
+    }
+    int contagem[7] = {0};
+    NoMesa* atual = *m;
+    while (atual != NULL) {
+        contagem[atual->dado.lado1]++;
+        if (atual->dado.lado2 != atual->dado.lado1)
+            contagem[atual->dado.lado2]++;
+        atual = atual->prox;
+    }
+    printf("\n--- CONTAGEM DE NÚMEROS NA MESA ---\n");
+    for (int i = 0; i <= 6; i++) {
+        if (contagem[i] == 7)
+            printf("Número %d: %d/7 (FECHADO)\n", i, contagem[i]);
+        else
+            printf("Número %d: %d/7\n", i, contagem[i]);
+    }
 }
