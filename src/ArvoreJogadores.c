@@ -52,7 +52,7 @@ void imprime_jogador(Jogador j){
     printf("Nome: %s\n", j.nome);
     printf("Partidas jogadas: %d\n", j.partidas);
     printf("Total de pontos: %d\n", j.pontos);
-    printf("Total de vitrorias: %d\n", j.vitorias);
+    printf("Total de vitorias: %d\n", j.vitorias);
     printf("==============================\n\n");
 }
 
@@ -83,3 +83,93 @@ Jogador* consulta_jogador(ArvJogador* raiz, int codigo){
     return NULL;
 }
 
+int melhor_classificado(Jogador a, Jogador b) {
+    if (a.vitorias != b.vitorias)
+        return a.vitorias > b.vitorias;
+    return a.pontos > b.pontos;         
+}
+
+int insere_lista_ordenada(Lista* li, Jogador j) {
+    if (li == NULL) return 0;
+
+    NoLista* novo = malloc(sizeof(NoLista));
+    if (novo == NULL) return 0;
+    novo->dado = j;
+
+    NoLista* ant = NULL;
+    NoLista* atual = *li;
+
+    while (atual != NULL && melhor_classificado(atual->dado, j)) {
+        ant = atual;
+        atual = atual->prox;
+    }
+
+    if (ant == NULL) { 
+        novo->prox = *li;
+        *li = novo;
+    } else {           
+        novo->prox = ant->prox;
+        ant->prox = novo;
+    }
+
+    return 1;
+}
+
+void preenche_classificacao(ArvJogador* raiz, Lista* classificacao) {
+    if (raiz == NULL || *raiz == NULL) return;
+
+    preenche_classificacao(&((*raiz)->esquerda), classificacao);
+    insere_lista_ordenada(classificacao, (*raiz)->dado);
+    preenche_classificacao(&((*raiz)->direita), classificacao);
+}
+
+Lista* gera_classificacao(ArvJogador* raiz) {
+    if (raiz == NULL) return NULL;
+
+    Lista* classificacao = malloc(sizeof(Lista));
+    if (classificacao == NULL) return NULL;
+    *classificacao = NULL;
+
+    preenche_classificacao(raiz, classificacao);
+
+    return classificacao;
+}
+
+void libera_no_arvore(NoArvore* no) {
+    if (no == NULL) return;
+    libera_no_arvore(no->esquerda);
+    libera_no_arvore(no->direita);
+    free(no);
+}
+
+void libera_arvore(ArvJogador* raiz) {
+    if (!raiz) return;
+    libera_no_arvore(*raiz);
+    free(raiz);
+}
+
+void imprime_classificacao(Lista* li) {
+    if (!li || !*li) {
+        printf("Nenhum jogador cadastrado.\n");
+        return;
+    }
+    NoLista* atual = *li;
+    int pos = 1;
+    while (atual != NULL) {
+        printf("%d. %s (Cod: %d) - Vitorias: %d | Pontos: %d | Partidas: %d\n",
+               pos++, atual->dado.nome, atual->dado.codigo,
+               atual->dado.vitorias, atual->dado.pontos, atual->dado.partidas);
+        atual = atual->prox;
+    }
+}
+
+void libera_classificacao(Lista* li) {
+    if (!li) return;
+    NoLista* atual;
+    while (*li != NULL) {
+        atual = *li;
+        *li = (*li)->prox;
+        free(atual);
+    }
+    free(li);
+}

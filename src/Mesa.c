@@ -103,9 +103,38 @@ void imprime_mesa(Mesa* m){
         printf("[%d|%d]\t", atual->dado.lado1, atual->dado.lado2);
         atual = atual->prox;
     }
+    printf("\n");
 }
 
-void liberar_mesa(Mesa* m) {
+void imprime_contagem_mesa(Mesa* m) {
+    if (!m || !*m) {
+        printf("A mesa esta vazia.\n");
+        return;
+    }
+
+    const char* nomes[7] = {"Branca", "As", "Duque", "Terno", "Quadra", "Quina", "Sena"};
+    int contagem[7] = {0};
+    NoMesa* atual = *m;
+
+    while (atual != NULL) {
+        contagem[atual->dado.lado1]++;
+        if (atual->dado.lado2 != atual->dado.lado1) {
+            contagem[atual->dado.lado2]++;
+        }
+        atual = atual->prox;
+    }
+
+    printf("=== CONTAGEM DE PEDRAS NA MESA ===\n");
+    for (int i = 0; i < 7; i++) {
+        printf("%s (%d): %d/7", nomes[i], i, contagem[i]);
+        if (contagem[i] == 7) {
+            printf(" (FECHADO)");
+        }
+        printf("\n");
+    }
+}
+
+void libera_mesa(Mesa* m) {
     if (!m) return;
 
     NoMesa* atual;
