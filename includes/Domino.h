@@ -27,8 +27,9 @@ typedef struct NoLista{
 typedef NoLista* Lista;
 
 static inline void limpar_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
+    int caractere = getchar();
+    while (caractere != '\n' && caractere != EOF) {
+        caractere = getchar();
     }
 }
 
