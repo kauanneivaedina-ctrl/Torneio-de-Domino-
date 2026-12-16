@@ -234,14 +234,9 @@ int main(void) {
         {15, "Tonho", 0, 0, 0},
         {2, "Marta", 0, 0, 0}
     };
-    for(int i = 0; i < 4; i++){
-        insere_jogador(Raiz, teste[i]);
-    }
 
-    Jogador *atual = NULL;
-    int codigo_atual;
-    int partida_jogada = 0;
-    int opcao;
+    int mesa_pronta = 0;
+    int opcao = 0;
 
     do {
         exibir_menu_principal();
@@ -254,6 +249,7 @@ int main(void) {
         if (resultado_leitura == 0) {
             printf("Entrada inválida! Digite um número.\n");
             opcao = -1;
+            continue;
         }
 
         int fim_da_entrada = 0;
@@ -272,8 +268,9 @@ int main(void) {
 
                 libera_roda(roda);
                 roda = cria_roda();
-
-                for(int i = 0; i < 4; i++){
+                libera_mesa(mesa);
+                mesa = cria_mesa();
+                for (int i = 0; i < 4; i++) {
                     libera_mao(maos[i]);
                     maos[i] = cria_mao();
                 }
@@ -292,22 +289,6 @@ int main(void) {
                     opcao_jogar_partida(roda, cadastro_jogadores, maos, mesa, passo_a_passo);
                     mesa_pronta = 0;
                 }
-
-                printf("\n===== MAOS DOS JOGADORES =====\n");
-                NoRoda* atual_roda = *roda;
-                for(int i = 0; i < 4; i++){
-                    Jogador* j = consulta_jogador(Raiz, atual_roda->dado.codigo);
-                    if(j != NULL){
-                        printf("%s (Cod %d): ", j->nome, j->codigo);
-                    }else{
-                        printf("Jogador %d: ", atual_roda->dado.codigo);
-                    }
-                    imprime_mao(maos[i]);
-                    atual_roda = atual_roda->prox;
-                }
-                printf("\n");
-
-                system("pause");
                 break;
 
             case 5:
@@ -336,9 +317,7 @@ int main(void) {
                         inseridos++;
                     }
                 }
-                libera_lista(classificacao);
-
-                system("pause");
+                printf("%d jogador(es) de teste inserido(s) no cadastro.\n", inseridos);
                 break;
             }
 
@@ -355,10 +334,12 @@ int main(void) {
             printf("\nFim da entrada detectado. Encerrando sistema...\n");
             opcao = 8;
         }
+    } while (opcao != 8);
 
-    }while(opcao != 8);
-
-    libera_arvore(Raiz);
+    libera_mesa(mesa);
+    for (int i = 0; i < 4; i++) {
+        libera_mao(maos[i]);
+    }
     libera_roda(roda);
     libera_monte(monte);
     libera_cadastro_jogadores(cadastro_jogadores);
