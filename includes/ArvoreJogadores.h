@@ -3,7 +3,6 @@
 
 #include "Domino.h"
 
-//No da arvore de jogadores.
 typedef struct NoArvore{
     Jogador dado;
     struct NoArvore* direita, *esquerda;
@@ -17,5 +16,8 @@ void imprime_jogador(Jogador j);
 void imprime_jogadores_em_ordem(ArvJogador* raiz);
 Jogador* consulta_jogador(ArvJogador* raiz, int codigo);
 Lista* gera_classificacao(ArvJogador* raiz);
+int conta_jogadores(ArvJogador* raiz);
+void libera_arvore(ArvJogador* raiz);
+void libera_lista(Lista* li);
 
 #endif

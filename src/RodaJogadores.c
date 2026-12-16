@@ -11,17 +11,18 @@ int insere_na_roda(Roda* r, int codigoJogador){
 
     if(*r != NULL){
         NoRoda* atual = *r;
-        for(int i = 0; i < 4; i++){
+        do{
             if(atual->dado.codigo == codigoJogador){
-                return 0;       //retorna 0 se o jogador já estiver na roda.
+                return 0;
             }
-        }
+            atual = atual->prox;
+        }while(atual != *r);
     }
 
     NoRoda *novo = malloc(sizeof(NoRoda));
     if(!novo) return 0;
 
-    novo->dado.codigo = codigoJogador; 
+    novo->dado.codigo = codigoJogador;
     if((*r) == NULL){
         *r = novo;
         novo->prox = novo;
@@ -47,4 +48,20 @@ int passa_vez(Roda* r){
 
     *r = (*r)->prox;
     return 1;
+}
+
+void libera_roda(Roda* r){
+    if(!r) return;
+
+    if(*r != NULL){
+        NoRoda* aux = (*r)->prox;
+        NoRoda* prox;
+        while(aux != *r){
+            prox = aux->prox;
+            free(aux);
+            aux = prox;
+        }
+        free(*r);
+    }
+    free(r);
 }

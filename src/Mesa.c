@@ -105,7 +105,7 @@ void imprime_mesa(Mesa* m){
     }
 }
 
-void liberar_mesa(Mesa* m) {
+void libera_mesa(Mesa* m) {
     if (!m) return;
 
     NoMesa* atual;

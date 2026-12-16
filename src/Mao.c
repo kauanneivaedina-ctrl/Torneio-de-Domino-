@@ -88,3 +88,26 @@ int soma_pontos_mao(Mao* mao){
 
     return soma;
 }
+
+void imprime_mao(Mao* mao){
+    if(!mao) return;
+
+    NoMao* atual = *mao;
+    while(atual != NULL){
+        printf("[%d|%d] ", atual->dado.lado1, atual->dado.lado2);
+        atual = atual->prox;
+    }
+    printf("\n");
+}
+
+void libera_mao(Mao* mao){
+    if(!mao) return;
+
+    NoMao* atual;
+    while(*mao != NULL){
+        atual = *mao;
+        *mao = (*mao)->prox;
+        free(atual);
+    }
+    free(mao);
+}
