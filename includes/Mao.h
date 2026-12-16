@@ -1,5 +1,5 @@
-#ifndef MAO_H_H
-#define MAO_H_H
+#ifndef MAO_H
+#define MAO_H
 
 #include "Domino.h"
 

@@ -1,4 +1,4 @@
-#include "includes/Mao.h"
+#include "../includes/Mao.h"
 
 Mao* cria_mao(){
     Mao* nova = malloc(sizeof(Mao));
@@ -28,7 +28,7 @@ int insere_pedra_mao(Mao* mao, Pedra p){
     return 1;
 }
 
-int pedras_iguais(Pedra a, Pedra b) {
+static int pedras_iguais(Pedra a, Pedra b) {
     return (a.lado1 == b.lado1 && a.lado2 == b.lado2) ||
            (a.lado1 == b.lado2 && a.lado2 == b.lado1);
 }
@@ -56,10 +56,14 @@ int remove_pedra_mao(Mao* mao, Pedra p) {
 }
 
 int escolhe_pedra(Mao* mao, int esq, int dir, Pedra* escolhida){
-    if(!mao || !*mao) return 0;
+    if(!mao || !*mao || !escolhida) return 0;
 
     if (esq == -1 && dir == -1) {
-        *escolhida = (*mao)->dado;
+        if (mao_tem_pedra(mao, 6, 6)) {
+            *escolhida = (Pedra){6, 6};
+        } else {
+            *escolhida = (*mao)->dado;
+        }
         return 1;
     }
 

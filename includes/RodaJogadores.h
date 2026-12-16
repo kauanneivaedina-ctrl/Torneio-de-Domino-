@@ -4,7 +4,8 @@
 #include "Domino.h"
 
 typedef struct NoRoda{
-    Jogador dado;
+    int codigo;
+    int indiceMao;
     struct NoRoda* prox;
 }NoRoda;
 

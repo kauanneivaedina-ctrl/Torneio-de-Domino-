@@ -1,4 +1,4 @@
-#include "includes/RodaJogadores.h"
+#include "../includes/RodaJogadores.h"
 
 Roda* cria_roda(){
     Roda* lista = malloc(sizeof(Roda));
@@ -9,6 +9,8 @@ Roda* cria_roda(){
 int insere_na_roda(Roda* r, int codigoJogador){
     if(!r) return 0;
 
+    int qtd = 0;
+    NoRoda* ultimo = NULL;
     if(*r != NULL){
         NoRoda* atual = *r;
         do{
@@ -19,6 +21,8 @@ int insere_na_roda(Roda* r, int codigoJogador){
         }while(atual != *r);
     }
 
+    if (qtd >= 4) return 0; // Máximo de 4 jogadores na roda
+
     NoRoda *novo = malloc(sizeof(NoRoda));
     if(!novo) return 0;
 
@@ -27,11 +31,7 @@ int insere_na_roda(Roda* r, int codigoJogador){
         *r = novo;
         novo->prox = novo;
     }else{
-        NoRoda *aux = *r;
-        while(aux->prox != (*r)){
-            aux = aux->prox;
-        }
-        aux->prox = novo;
+        ultimo->prox = novo;
         novo->prox = *r;
     }
     return 1;
@@ -40,7 +40,7 @@ int insere_na_roda(Roda* r, int codigoJogador){
 int jogador_da_vez(Roda* r){
     if(!r || !*r) return -1;
 
-    return (*r)->dado.codigo;
+    return (*r)->codigo;
 }
 
 int passa_vez(Roda* r){

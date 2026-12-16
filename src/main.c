@@ -1,10 +1,72 @@
-#include "includes/Domino.h"
-#include "includes/ArvoreJogadores.h"
-#include "includes/Mao.h"
-#include "includes/Mesa.h"
-#include "includes/Monte.h"
-#include "includes/RodaJogadores.h"
-#include "includes/Partida.h"
+#include "../includes/Domino.h"
+#include "../includes/ArvoreJogadores.h"
+#include "../includes/Mao.h"
+#include "../includes/Mesa.h"
+#include "../includes/Monte.h"
+#include "../includes/RodaJogadores.h"
+#include "../includes/Partida.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+static int ler_inteiro(int* destino) {
+    int res = scanf("%d", destino);
+    if (res == EOF) {
+        return -1;
+    }
+    limpar_buffer();
+    return res == 1 ? 1 : 0;
+}
+
+static int ler_codigo_com_prompt(const char* prompt, int* codigo, int* sair_por_eof) {
+    printf("%s", prompt);
+    int res = ler_inteiro(codigo);
+    if (res == -1) {
+        *sair_por_eof = 1;
+        return 0;
+    }
+    if (res == 0) {
+        printf("Código inválido!\n");
+        return 0;
+    }
+    return 1;
+}
+
+static void listar_jogadores_disponiveis(ArvJogador* raiz) {
+    printf("\nJogadores disponíveis:\n");
+    imprime_jogadores_em_ordem(raiz);
+}
+
+static void mostrar_mesa_e_maos(Roda* roda, ArvJogador* raiz, Mao* maos[4], Mesa* mesa) {
+    printf("\n--- MESA ATUAL ---\n");
+    imprime_mesa(mesa);
+
+    int qtd = tamanho_roda(roda);
+    if (qtd == 0) {
+        printf("\nNenhum jogador na mesa no momento.\n");
+        return;
+    }
+
+    printf("\n--- MÃOS DOS JOGADORES ---\n");
+    NoRoda* aux = *roda;
+    for (int i = 0; i < qtd; i++) {
+        Jogador* j = consulta_jogador(raiz, aux->codigo);
+        printf("%s (Cód. %d) [%d pts]: ",
+               j ? j->nome : "Jogador",
+               aux->codigo,
+               soma_pontos_mao(maos[aux->indiceMao]));
+        imprime_mao(maos[aux->indiceMao]);
+        aux = aux->prox;
+    }
+}
+
+int main(void) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    srand(7);
 
 int main(){
     srand(7);
@@ -15,7 +77,9 @@ int main(){
     Mesa* mesa = cria_mesa();
 
     Mao* maos[4];
-    for (int i = 0; i < 4; i++) maos[i] = cria_mao();
+    for (int i = 0; i < 4; i++) {
+        maos[i] = cria_mao();
+    }
 
     Jogador teste[4] = {
         {10, "Seu Ze", 0, 0, 0},
@@ -40,8 +104,8 @@ int main(){
         printf("1. Cadastrar jogador\n");
         printf("2. Montar mesa (escolher os 4 jogadores da partida)\n");
         printf("3. Jogar partida passo a passo\n");
-        printf("4. Jogar partida automatica\n");
-        printf("5. Mostrar mesa e maos\n");
+        printf("4. Jogar partida automática\n");
+        printf("5. Mostrar mesa e mãos\n");
         printf("6. Consultar jogador\n");
         printf("7. Classificacao do torneio\n");
         printf("8. Sair\n");
