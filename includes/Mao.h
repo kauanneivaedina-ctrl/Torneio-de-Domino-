@@ -1,12 +1,12 @@
-#ifndef MAO_H
-#define MAO_H
+#ifndef MAO_H_H
+#define MAO_H_H
 
 #include "Domino.h"
 
-typedef struct NoMao {
+typedef struct NoMao{
     Pedra dado;
     struct NoMao* prox;
-} NoMao;
+}NoMao;
 
 typedef NoMao* Mao;
 

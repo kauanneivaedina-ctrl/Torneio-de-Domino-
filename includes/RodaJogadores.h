@@ -3,11 +3,10 @@
 
 #include "Domino.h"
 
-typedef struct NoRoda {
-    int codigo;
-    int indiceMao;
+typedef struct NoRoda{
+    Jogador dado;
     struct NoRoda* prox;
-} NoRoda;
+}NoRoda;
 
 typedef NoRoda* Roda;
 

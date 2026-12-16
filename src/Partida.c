@@ -1,168 +1,147 @@
-#include "../includes/Partida.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "includes/Partida.h"
 
 int jogo_fechado(Roda* r, Mao* maos[4], Mesa* m) {
-    if (r == NULL || *r == NULL || maos == NULL || m == NULL || *m == NULL) {
-        return 0;
-    }
+    if (!r || !maos || !m) return 1;
 
     int esq = ponta_esquerda(m);
     int dir = ponta_direita(m);
-    Pedra teste;
+    Pedra aux;
 
     for (int i = 0; i < 4; i++) {
-        if (maos[i] == NULL || *maos[i] == NULL) {
-            return 0;
-        }
-        if (escolhe_pedra(maos[i], esq, dir, &teste)) {
+        if (maos[i] != NULL && escolhe_pedra(maos[i], esq, dir, &aux)) {
             return 0;
         }
     }
+
     return 1;
 }
 
-static int tem_duplo_seis(Mao* mao) {
-    NoMao* atual = *mao;
-    while (atual != NULL) {
-        if (atual->dado.lado1 == 6 && atual->dado.lado2 == 6) {
-            return 1;
-        }
-        atual = atual->prox;
-    }
-    return 0;
-}
+int executa_partida(Roda* r, ArvJogador* jogadores, Mao* maos[4], Mesa* m, int passo_a_passo) {
+    if (!r || !jogadores || !maos || !m) return -1;
 
-static int executar_partida(Roda* r, ArvJogador* jogadores, Mao* maos[4], Mesa* m, int passo_a_passo) {
-    if (r == NULL || *r == NULL || jogadores == NULL || maos == NULL || m == NULL) {
-        return -1;
-    }
-
-    int qtd_roda = 0;
-    NoRoda* aux = *r;
-    do {
-        qtd_roda++;
-        aux = aux->prox;
-    } while (aux != *r);
-    if (qtd_roda < 4) {
-        return -1;
-    }
+    int codigos[4];
+    int qtd[4] = {7, 7, 7, 7};
 
     for (int i = 0; i < 4; i++) {
-        if (maos[i] == NULL || *maos[i] == NULL) {
-            return -1;
-        }
-    }
-
-    if (ponta_esquerda(m) == -1) {
-        for (int i = 0; i < 4; i++) {
-            if (tem_duplo_seis(maos[(*r)->indiceMao])) {
-                break;
-            }
-            passa_vez(r);
-        }
-    }
-
-    int vencedor = -1;
-    int mao_vencedor = -1;
-
-    while (1) {
-        int cod = jogador_da_vez(r);
-        int idx = (*r)->indiceMao;
-        Jogador* jog = consulta_jogador(jogadores, cod);
-        const char* nome = "Jogador";
-        if (jog != NULL) {
-            nome = jog->nome;
-        }
-
-        if (passo_a_passo) {
-            printf("\n[Turno] Mão de %s (cód. %d): ", nome, cod);
-            imprime_mao(maos[idx]);
-        }
-
-        Pedra escolhida;
-        if (escolhe_pedra(maos[idx], ponta_esquerda(m), ponta_direita(m), &escolhida)) {
-            if (!joga_na_esquerda(m, escolhida)) {
-                joga_na_direita(m, escolhida);
-            }
-            remove_pedra_mao(maos[idx], escolhida);
-
-            if (passo_a_passo) {
-                printf("-> %s jogou [%d|%d]\nMesa: ", nome, escolhida.lado1, escolhida.lado2);
-                imprime_mesa(m);
-            }
-
-            if (*maos[idx] == NULL) {
-                vencedor = cod;
-                mao_vencedor = idx;
-                if (passo_a_passo) {
-                    printf("\n>>> %s BATEU a partida! <<<\n", nome);
-                }
-                break;
-            }
-        } else if (passo_a_passo) {
-            printf("-> %s PASSOU a vez.\n", nome);
-        }
-
-        if (jogo_fechado(r, maos, m)) {
-            int menor_soma = -1;
-            NoRoda* no = *r;
-            for (int i = 0; i < 4; i++) {
-                int soma = soma_pontos_mao(maos[no->indiceMao]);
-                if (menor_soma == -1 || soma < menor_soma) {
-                    menor_soma = soma;
-                    vencedor = no->codigo;
-                    mao_vencedor = no->indiceMao;
-                }
-                no = no->prox;
-            }
-            if (passo_a_passo) {
-                Jogador* v = consulta_jogador(jogadores, vencedor);
-                const char* nome_v = "Jogador";
-                if (v != NULL) {
-                    nome_v = v->nome;
-                }
-                printf("\n>>> JOGO FECHADO! Vencedor: %s (cód. %d) com %d pts na mão <<<\n",
-                       nome_v, vencedor, menor_soma);
-            }
-            break;
-        }
-
-        if (passo_a_passo) {
-            printf("Pressione ENTER para o próximo turno...");
-            int c = getchar();
-            while (c != '\n' && c != EOF) {
-                c = getchar();
-            }
-        }
-
+        codigos[i] = jogador_da_vez(r);
         passa_vez(r);
     }
 
-    int pontos_adversarios = 0;
-    NoRoda* no = *r;
+    int idx = 0;
+    Pedra dupla6 = {6, 6};
+
+    if (ponta_esquerda(m) == -1) {
+        for (int i = 0; i < 4; i++) {
+            if (remove_pedra_mao(maos[i], dupla6)) {
+                idx = i;
+                while (jogador_da_vez(r) != codigos[idx]) {
+                    passa_vez(r);
+                }
+                joga_na_esquerda(m, dupla6);
+                qtd[idx]--;
+
+                Jogador* j = consulta_jogador(jogadores, codigos[idx]);
+                printf("Jogador %s (%d) abriu com [6|6]\n", j ? j->nome : "?", codigos[idx]);
+                imprime_mesa(m);
+
+                if (passo_a_passo) {
+                    system("pause");
+                }
+
+                passa_vez(r);
+                idx = (idx + 1) % 4;
+                break;
+            }
+        }
+    }
+
+    int vencedor_idx = -1;
+    int passes = 0;
+
+    while (vencedor_idx == -1) {
+        if (jogo_fechado(r, maos, m)) {
+            break;
+        }
+
+        int esq = ponta_esquerda(m);
+        int dir = ponta_direita(m);
+        Pedra p;
+        Jogador* j = consulta_jogador(jogadores, codigos[idx]);
+
+        if (escolhe_pedra(maos[idx], esq, dir, &p)) {
+            if (!joga_na_esquerda(m, p)) {
+                joga_na_direita(m, p);
+            }
+            remove_pedra_mao(maos[idx], p);
+            qtd[idx]--;
+            passes = 0;
+
+            printf("Jogador %s (%d) jogou [%d|%d]\n", j ? j->nome : "?", codigos[idx], p.lado1, p.lado2);
+            imprime_mesa(m);
+
+            if (qtd[idx] == 0) {
+                vencedor_idx = idx;
+                printf("\nBatida! Vencedor: %s (%d)\n", j ? j->nome : "?", codigos[idx]);
+                break;
+            }
+        } else {
+            passes++;
+            printf("Jogador %s (%d) passou a vez.\n", j ? j->nome : "?", codigos[idx]);
+            if (passes >= 4) {
+                break;
+            }
+        }
+
+        if (passo_a_passo) {
+            system("pause");
+        }
+
+        passa_vez(r);
+        idx = (idx + 1) % 4;
+    }
+
+    if (vencedor_idx == -1) {
+        int menor_soma = soma_pontos_mao(maos[0]);
+        vencedor_idx = 0;
+        for (int i = 1; i < 4; i++) {
+            int s = soma_pontos_mao(maos[i]);
+            if (s < menor_soma) {
+                menor_soma = s;
+                vencedor_idx = i;
+            }
+        }
+        Jogador* jv = consulta_jogador(jogadores, codigos[vencedor_idx]);
+        printf("\nJogo fechado! Vencedor pela menor soma (%d): %s (%d)\n",
+               menor_soma, jv ? jv->nome : "?", codigos[vencedor_idx]);
+    }
+
+    int pontos_ganhos = 0;
     for (int i = 0; i < 4; i++) {
-        Jogador* j = consulta_jogador(jogadores, no->codigo);
+        Jogador* j = consulta_jogador(jogadores, codigos[i]);
         if (j != NULL) {
             j->partidas++;
         }
-        if (no->indiceMao != mao_vencedor) {
-            pontos_adversarios += soma_pontos_mao(maos[no->indiceMao]);
+        if (i != vencedor_idx) {
+            pontos_ganhos += soma_pontos_mao(maos[i]);
         }
-        no = no->prox;
     }
 
-    Jogador* venc = consulta_jogador(jogadores, vencedor);
-    if (venc != NULL) {
-        venc->vitorias++;
-        venc->pontos += pontos_adversarios;
+    Jogador* vencedor = consulta_jogador(jogadores, codigos[vencedor_idx]);
+    if (vencedor != NULL) {
+        vencedor->vitorias++;
+        vencedor->pontos += pontos_ganhos;
     }
 
-    return vencedor;
+    printf("Pontos somados ao vencedor: %d\n", pontos_ganhos);
+    return codigos[vencedor_idx];
 }
 
 int joga_partida(Roda* r, ArvJogador* jogadores, Mao* maos[4], Mesa* m) {
-    return executar_partida(r, jogadores, maos, m, 0);
+    return executa_partida(r, jogadores, maos, m, 0);
 }
 
 int joga_partida_passo_a_passo(Roda* r, ArvJogador* jogadores, Mao* maos[4], Mesa* m) {
-    return executar_partida(r, jogadores, maos, m, 1);
+    return executa_partida(r, jogadores, maos, m, 1);
 }
