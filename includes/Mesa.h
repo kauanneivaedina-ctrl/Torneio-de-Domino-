@@ -3,11 +3,11 @@
 
 #include "Domino.h"
 
-typedef struct NoMesa {
+//No da lista duplamente encadeada Mesa;
+typedef struct NoMesa{
     Pedra dado;
-    struct NoMesa* ant;
-    struct NoMesa* prox;
-} NoMesa;
+    struct NoMesa* prox, *ant;
+}NoMesa;
 
 typedef NoMesa* Mesa;
 
@@ -17,7 +17,5 @@ int joga_na_direita(Mesa* m, Pedra p);
 int ponta_esquerda(Mesa* m);
 int ponta_direita(Mesa* m);
 void imprime_mesa(Mesa* m);
-void libera_mesa(Mesa* m);
-void imprime_contagem_mesa(Mesa* m);
 
 #endif
