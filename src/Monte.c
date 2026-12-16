@@ -1,4 +1,16 @@
-#include "../includes/Monte.h"
+#include "includes/Monte.h"
+
+Monte* cria_monte_completo(){
+    Monte* mt = malloc(sizeof(Monte));
+    if(!mt) return NULL;
+
+    for (int i = TOTAL_PEDRAS - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        Pedra temp = mt->dados[i];
+        mt->dados[i] = mt->dados[j];
+        mt->dados[j] = temp;
+    }
+}
 
 Monte* cria_monte_completo() {
     Monte* monte = malloc(sizeof(Monte));
