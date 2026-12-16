@@ -1,4 +1,4 @@
-#include "includes/Mao.h"
+#include "../includes/Mao.h"
 
 Mao* cria_mao(){
     Mao* nova = malloc(sizeof(Mao));
@@ -28,7 +28,7 @@ int insere_pedra_mao(Mao* mao, Pedra p){
     return 1;
 }
 
-int pedras_iguais(Pedra a, Pedra b) {
+static int pedras_iguais(Pedra a, Pedra b) {
     return (a.lado1 == b.lado1 && a.lado2 == b.lado2) ||
            (a.lado1 == b.lado2 && a.lado2 == b.lado1);
 }
@@ -56,10 +56,14 @@ int remove_pedra_mao(Mao* mao, Pedra p) {
 }
 
 int escolhe_pedra(Mao* mao, int esq, int dir, Pedra* escolhida){
-    if(!mao || !*mao) return 0;
+    if(!mao || !*mao || !escolhida) return 0;
 
     if (esq == -1 && dir == -1) {
-        *escolhida = (*mao)->dado;
+        if (mao_tem_pedra(mao, 6, 6)) {
+            *escolhida = (Pedra){6, 6};
+        } else {
+            *escolhida = (*mao)->dado;
+        }
         return 1;
     }
 
@@ -87,4 +91,44 @@ int soma_pontos_mao(Mao* mao){
     }
 
     return soma;
+}
+
+int mao_tem_pedra(Mao* mao, int lado1, int lado2) {
+    if (!mao || !*mao) return 0;
+
+    Pedra alvo = {lado1, lado2};
+    NoMao* atual = *mao;
+    while (atual != NULL) {
+        if (pedras_iguais(atual->dado, alvo)) {
+            return 1;
+        }
+        atual = atual->prox;
+    }
+    return 0;
+}
+
+void imprime_mao(Mao* mao) {
+    if (!mao || !*mao) {
+        printf("(vazia)\n");
+        return;
+    }
+
+    NoMao* atual = *mao;
+    while (atual != NULL) {
+        printf("[%d|%d] ", atual->dado.lado1, atual->dado.lado2);
+        atual = atual->prox;
+    }
+    printf("\n");
+}
+
+void libera_mao(Mao* mao) {
+    if (!mao) return;
+
+    NoMao* atual;
+    while (*mao != NULL) {
+        atual = *mao;
+        *mao = (*mao)->prox;
+        free(atual);
+    }
+    free(mao);
 }
